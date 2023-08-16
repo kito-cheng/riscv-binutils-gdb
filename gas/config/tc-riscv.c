@@ -5245,6 +5245,7 @@ riscv_convert_symbolic_attribute (const char *name)
     T(priv_spec_revision),
     T(unaligned_access),
     T(stack_align),
+    T(atomic_abi),
 #undef T
   };
 
@@ -5257,6 +5258,38 @@ riscv_convert_symbolic_attribute (const char *name)
       return attribute_table[i].tag;
 
   return -1;
+}
+
+
+static void
+riscv_convert_symbolic_atomic_abi_value (struct expressionS *expr)
+{
+  /* It's already constant.  */
+  if (expr->X_op == O_constant)
+    return;
+
+  /* We only try to convert symbol to constant.  */
+  if (expr->X_op != O_symbol)
+    return;
+
+  int value = riscv_atomic_abi_str_to_val (S_GET_NAME (expr->X_add_symbol));
+  if (value != -1){
+    expr->X_op = O_constant;
+    expr->X_add_symbol = NULL;
+    expr->X_add_number = value;
+  }
+}
+
+void riscv_convert_symbolic_attribute_value (struct expressionS *expr, int tag)
+{
+  switch (tag)
+  {
+    case Tag_RISCV_atomic_abi:
+      riscv_convert_symbolic_atomic_abi_value (expr);
+      break;
+    default:
+      break;
+  }
 }
 
 /* Parse a .attribute directive.  */

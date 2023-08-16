@@ -127,3 +127,14 @@ bfd_elf64_riscv_set_data_segment_info (struct bfd_link_info *, int *);
 
 extern int
 riscv_get_sp_base (insn_t, riscv_parse_subset_t *);
+
+extern const char *
+riscv_atomic_abi_to_str (unsigned);
+
+extern int
+riscv_atomic_abi_str_to_val (const char *);
+
+#define ATOMIC_ABI_UNKNOWN 0
+#define ATOMIC_ABI_A6C 1
+#define ATOMIC_ABI_A6S 2
+#define ATOMIC_ABI_A7 3

@@ -129,9 +129,11 @@ bool riscv_parse_name (const char *, struct expressionS *, enum expr_mode);
 
 #define md_finish riscv_md_finish
 #define CONVERT_SYMBOLIC_ATTRIBUTE riscv_convert_symbolic_attribute
+#define CONVERT_SYMBOLIC_ATTRIBUTE_VALUE riscv_convert_symbolic_attribute_value
 
 extern void riscv_md_finish (void);
 extern int riscv_convert_symbolic_attribute (const char *);
+extern void riscv_convert_symbolic_attribute_value (struct expressionS *, int);
 
 /* Set mapping symbol states.  */
 #define md_cons_align(nbytes) riscv_mapping_state (MAP_DATA, 0, 0)

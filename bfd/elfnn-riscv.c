@@ -3817,6 +3817,42 @@ riscv_merge_arch_attr_info (bfd *ibfd, char *in_arch, char *out_arch)
   return merged_arch_str;
 }
 
+static unsigned
+riscv_merge_atomic_abi (unsigned aabi1, unsigned aabi2, bool *compatible_p)
+{
+  *compatible_p = true;
+  /* ATOMIC_ABI_UNKNOWN compatible with each other.  */
+  if (aabi1 == ATOMIC_ABI_UNKNOWN)
+    return aabi2;
+  if (aabi2 == ATOMIC_ABI_UNKNOWN)
+    return aabi1;
+
+  /* Same means compatible!  */
+  if (aabi1 == aabi2)
+    return aabi1;
+
+  switch (aabi1)
+    {
+    case ATOMIC_ABI_A6C:
+      /* A6C only compatible with A6S.  */
+      if (aabi2 == ATOMIC_ABI_A6S)
+	return ATOMIC_ABI_A6C;
+      break;
+    case ATOMIC_ABI_A6S:
+      if ((aabi2 == ATOMIC_ABI_A6S)
+	   || (aabi2 == ATOMIC_ABI_A7))
+	return aabi2;
+      break;
+    case ATOMIC_ABI_A7:
+      if (aabi2 == ATOMIC_ABI_A6S)
+	return ATOMIC_ABI_A7;
+      break;
+    }
+
+  *compatible_p = false;
+  return ATOMIC_ABI_UNKNOWN;
+}
+
 /* Merge object attributes from IBFD into output_bfd of INFO.
    Raise an error if there are conflicting attributes.  */
 
@@ -3968,6 +4004,26 @@ riscv_merge_attributes (bfd *ibfd, struct bfd_link_info *info)
 	  }
 	break;
 
+      case Tag_RISCV_atomic_abi:
+	{
+	  bool compatible_p = false;
+	  unsigned merged_result = riscv_merge_atomic_abi (out_attr[i].i,
+							   in_attr[i].i,
+							   &compatible_p);
+	  if (compatible_p)
+	    out_attr[i].i = merged_result;
+	  else
+	    {
+	      _bfd_error_handler
+		(_("error: %pB use %s (%d) but the output "
+		   "use %s (%d) which is incompatible."),
+		 ibfd, riscv_atomic_abi_to_str (in_attr[i].i), in_attr[i].i,
+		 riscv_atomic_abi_to_str (out_attr[i].i), out_attr[i].i);
+
+	      result = false;
+	    }
+	}
+	break;
       default:
 	result &= _bfd_elf_merge_unknown_attribute_low (ibfd, obfd, i);
       }

@@ -32,6 +32,10 @@
 
 #define MINUS_ONE ((bfd_vma)0 - 1)
 
+#ifndef streq
+#define streq(a, b) (strcmp ((a),(b)) == 0)
+#endif
+
 /* Special handler for ADD/SUB relocations that allows them to be filled out
    both in the pre-linked and post-linked file.  This is necessary to make
    pre-linked debug info work, as due to linker relaxations we need to emit
@@ -2790,4 +2794,38 @@ riscv_multi_subset_supports_ext (riscv_parse_subset_t *rps,
         (_("internal: unreachable INSN_CLASS_*"));
       return NULL;
     }
+}
+
+const char *
+riscv_atomic_abi_to_str (unsigned aabi)
+{
+  switch (aabi)
+  {
+  case ATOMIC_ABI_UNKNOWN:
+    return "UNKNOWN";
+  case ATOMIC_ABI_A6C:
+    return "A6C";
+  case ATOMIC_ABI_A6S:
+    return "A6S";
+  case ATOMIC_ABI_A7:
+    return "A7";
+  default:
+    return "Unrecognized atomic ABI";
+  }
+}
+
+int
+riscv_atomic_abi_str_to_val (const char *str)
+{
+#define ATOMIC_ABI_CASE(ABI_NAME)	\
+  if (streq (str, #ABI_NAME))		\
+    return ATOMIC_ABI_##ABI_NAME;
+
+  ATOMIC_ABI_CASE (UNKNOWN);
+  ATOMIC_ABI_CASE (A6C);
+  ATOMIC_ABI_CASE (A6S);
+  ATOMIC_ABI_CASE (A7);
+
+#undef ATOMIC_ABI_CASE
+  return -1;
 }

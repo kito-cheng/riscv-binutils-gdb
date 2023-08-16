@@ -2027,6 +2027,10 @@ obj_elf_vendor_attribute (int vendor)
   if (type & 1)
     {
       expression (& exp);
+#ifndef CONVERT_SYMBOLIC_ATTRIBUTE_VALUE
+#define CONVERT_SYMBOLIC_ATTRIBUTE_VALUE(exp, tag) (void)
+#endif
+      CONVERT_SYMBOLIC_ATTRIBUTE_VALUE (&exp, tag);
       if (exp.X_op != O_constant)
 	{
 	  as_bad (_("expected numeric constant"));
