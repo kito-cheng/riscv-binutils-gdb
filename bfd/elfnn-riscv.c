@@ -4024,6 +4024,21 @@ riscv_merge_attributes (bfd *ibfd, struct bfd_link_info *info)
 	    }
 	}
 	break;
+
+      case Tag_RISCV_x3_reg_usage:
+	if (in_attr[i].i > 3)
+	  _bfd_error_handler
+	    (_("error: %pB use unknown value (%d) for Tag_RISCV_x3_reg_usage."),
+	     ibfd, in_attr[i].i);
+	if (out_attr[i].i == 0 && in_attr[i].i != 3)
+	  out_attr[i].i = in_attr[i].i;
+	if (in_attr[i].i != out_attr[i].i)
+	  _bfd_error_handler
+	    (_("error: %pB has incompatible value %d "
+	       "with output %pB (%d) for Tag_RISCV_x3_reg_usage."),
+	     ibfd, in_attr[i].i, obfd, out_attr[i].i);
+	break;
+
       default:
 	result &= _bfd_elf_merge_unknown_attribute_low (ibfd, obfd, i);
       }

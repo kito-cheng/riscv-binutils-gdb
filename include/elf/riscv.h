@@ -145,7 +145,8 @@ enum
   Tag_RISCV_priv_spec = 8,
   Tag_RISCV_priv_spec_minor = 10,
   Tag_RISCV_priv_spec_revision = 12,
-  Tag_RISCV_atomic_abi = 14
+  Tag_RISCV_atomic_abi = 14,
+  Tag_RISCV_x3_reg_usage = 16
 };
 
 #endif /* _ELF_RISCV_H */

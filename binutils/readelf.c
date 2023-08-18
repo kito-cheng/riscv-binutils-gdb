@@ -18330,6 +18330,7 @@ static struct riscv_attr_tag_t riscv_attr_tag[] =
   T(unaligned_access),
   T(stack_align),
   T(atomic_abi),
+  T(x3_reg_usage),
 #undef T
 };
 
@@ -18404,6 +18405,29 @@ display_riscv_attribute (unsigned char *p,
 	  break;
 	}
       break;
+    case Tag_RISCV_x3_reg_usage:
+      READ_ULEB (val, p, end);
+      printf ("%" PRIu64, val);
+      switch (val)
+	{
+	case 0:
+	  printf (_("(UNKNOWN)\n"));
+	  break;
+	case 1:
+	  printf (_("('x3' as the global pointer, for relaxation purposes.)\n"));
+	  break;
+	case 2:
+	  printf (_("('x3' as the shadow stack pointer.)\n"));
+	  break;
+	case 4:
+	  printf (_("('x3' as a temporary register.)\n"));
+	  break;
+	default:
+	  printf (_("%" PRIu64 " (Unrecognized `x3` usage)\n"), val);
+	  break;
+	}
+      break;
+
     case Tag_RISCV_arch:
       p = display_tag_value (-1, p, end);
       break;
