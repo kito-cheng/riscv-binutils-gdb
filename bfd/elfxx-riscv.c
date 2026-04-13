@@ -933,6 +933,51 @@ static const reloc_howto_type howto_table[] =
 	 0,				/* src_mask */
 	 0,				/* dst_mask */
 	 false),			/* pcrel_offset */
+
+  /* Medany (auipc-based) counterpart of R_RISCV_BASE_IDX_*.  The LO12
+     variants chase back to their paired R_RISCV_PCREL_HI20 to obtain
+     the target symbol address (same mechanism as R_RISCV_PCREL_LO12_*).  */
+  HOWTO (R_RISCV_PCREL_BASE_IDX_LO12_I,	/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 true,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "R_RISCV_PCREL_BASE_IDX_LO12_I", /* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 ENCODE_ITYPE_IMM (-1U),	/* dst_mask */
+	 false),			/* pcrel_offset */
+
+  HOWTO (R_RISCV_PCREL_BASE_IDX_LO12_S,	/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 true,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "R_RISCV_PCREL_BASE_IDX_LO12_S", /* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 ENCODE_STYPE_IMM (-1U),	/* dst_mask */
+	 false),			/* pcrel_offset */
+
+  HOWTO (R_RISCV_PCREL_BASE_IDX_ADD,	/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 false,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "R_RISCV_PCREL_BASE_IDX_ADD",	/* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 0,				/* dst_mask */
+	 false),			/* pcrel_offset */
 };
 
 static const reloc_howto_type howto_table_internal[] =
@@ -1126,6 +1171,9 @@ static const struct elf_reloc_map riscv_reloc_map[] =
   { BFD_RELOC_RISCV_BASE_IDX_LO12_I, R_RISCV_BASE_IDX_LO12_I},
   { BFD_RELOC_RISCV_BASE_IDX_LO12_S, R_RISCV_BASE_IDX_LO12_S},
   { BFD_RELOC_RISCV_BASE_IDX_ADD, R_RISCV_BASE_IDX_ADD},
+  { BFD_RELOC_RISCV_PCREL_BASE_IDX_LO12_I, R_RISCV_PCREL_BASE_IDX_LO12_I },
+  { BFD_RELOC_RISCV_PCREL_BASE_IDX_LO12_S, R_RISCV_PCREL_BASE_IDX_LO12_S },
+  { BFD_RELOC_RISCV_PCREL_BASE_IDX_ADD, R_RISCV_PCREL_BASE_IDX_ADD },
 };
 
 struct riscv_profiles

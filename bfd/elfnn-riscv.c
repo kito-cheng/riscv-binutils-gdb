@@ -2005,6 +2005,7 @@ perform_relocation (const reloc_howto_type *howto,
     case R_RISCV_TPREL_LO12_I:
     case R_RISCV_TPREL_I:
     case R_RISCV_PCREL_LO12_I:
+    case R_RISCV_PCREL_BASE_IDX_LO12_I:
     case R_RISCV_TLSDESC_LOAD_LO12:
     case R_RISCV_TLSDESC_ADD_LO12:
       value = ENCODE_ITYPE_IMM (value);
@@ -2017,6 +2018,7 @@ perform_relocation (const reloc_howto_type *howto,
     case R_RISCV_TPREL_LO12_S:
     case R_RISCV_TPREL_S:
     case R_RISCV_PCREL_LO12_S:
+    case R_RISCV_PCREL_BASE_IDX_LO12_S:
       value = ENCODE_STYPE_IMM (value);
       break;
 
@@ -2119,6 +2121,7 @@ perform_relocation (const reloc_howto_type *howto,
       }
 
     case R_RISCV_BASE_IDX_ADD:
+    case R_RISCV_PCREL_BASE_IDX_ADD:
     case INTERNAL_R_RISCV_BASE_IDX_ADD:
       break;
 
@@ -2735,6 +2738,9 @@ riscv_elf_relocate_section (bfd *output_bfd,
 	      case R_RISCV_BASE_IDX_LO12_I:
 	      case R_RISCV_BASE_IDX_LO12_S:
 	      case R_RISCV_BASE_IDX_ADD:
+	      case R_RISCV_PCREL_BASE_IDX_LO12_I:
+	      case R_RISCV_PCREL_BASE_IDX_LO12_S:
+	      case R_RISCV_PCREL_BASE_IDX_ADD:
 		goto do_relocation;
 
 	      case R_RISCV_PCREL_HI20:
@@ -3151,6 +3157,8 @@ riscv_elf_relocate_section (bfd *output_bfd,
 
 	case R_RISCV_PCREL_LO12_I:
 	case R_RISCV_PCREL_LO12_S:
+	case R_RISCV_PCREL_BASE_IDX_LO12_I:
+	case R_RISCV_PCREL_BASE_IDX_LO12_S:
 	  /* We don't allow section symbols plus addends as the auipc address,
 	     because then riscv_relax_delete_bytes would have to search through
 	     all relocs to update these addends.  This is also ambiguous, as
@@ -3171,6 +3179,11 @@ riscv_elf_relocate_section (bfd *output_bfd,
 	    continue;
 	  r = bfd_reloc_overflow;
 	  break;
+
+	case R_RISCV_PCREL_BASE_IDX_ADD:
+	  /* The add/shXadd instruction is unchanged before relaxation; the
+	     relocation only serves as a relaxation marker.  */
+	  continue;
 
 	case R_RISCV_TLS_DTPREL32:
 	case R_RISCV_TLS_DTPREL64:
@@ -5385,6 +5398,9 @@ _bfd_riscv_relax_pc (bfd *abfd ATTRIBUTE_UNUSED,
     {
     case R_RISCV_PCREL_LO12_I:
     case R_RISCV_PCREL_LO12_S:
+    case R_RISCV_PCREL_BASE_IDX_LO12_I:
+    case R_RISCV_PCREL_BASE_IDX_LO12_S:
+    case R_RISCV_PCREL_BASE_IDX_ADD:
       {
 	/* If the %lo has an addend, it isn't for the label pointing at the
 	   hi part instruction, but rather for the symbol pointed at by the
@@ -5481,6 +5497,21 @@ _bfd_riscv_relax_pc (bfd *abfd ATTRIBUTE_UNUSED,
 
 	case R_RISCV_PCREL_LO12_S:
 	  rel->r_info = ELFNN_R_INFO (sym, R_RISCV_GPREL_S);
+	  rel->r_addend += hi_reloc.hi_addend;
+	  return true;
+
+	case R_RISCV_PCREL_BASE_IDX_LO12_I:
+	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_LO12_I);
+	  rel->r_addend += hi_reloc.hi_addend;
+	  return true;
+
+	case R_RISCV_PCREL_BASE_IDX_LO12_S:
+	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_LO12_S);
+	  rel->r_addend += hi_reloc.hi_addend;
+	  return true;
+
+	case R_RISCV_PCREL_BASE_IDX_ADD:
+	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_ADD);
 	  rel->r_addend += hi_reloc.hi_addend;
 	  return true;
 
@@ -5610,7 +5641,10 @@ _bfd_riscv_relax_section (bfd *abfd, asection *sec,
 	  else if (!bfd_link_pic (info)
 		   && (type == R_RISCV_PCREL_HI20
 		       || type == R_RISCV_PCREL_LO12_I
-		       || type == R_RISCV_PCREL_LO12_S))
+		       || type == R_RISCV_PCREL_LO12_S
+		       || type == R_RISCV_PCREL_BASE_IDX_LO12_I
+		       || type == R_RISCV_PCREL_BASE_IDX_LO12_S
+		       || type == R_RISCV_PCREL_BASE_IDX_ADD))
 	    relax_func = _bfd_riscv_relax_pc;
 	  else if (type == R_RISCV_JAL)
 	    relax_func = _bfd_riscv_relax_jal;
