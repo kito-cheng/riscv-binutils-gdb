@@ -2029,8 +2029,7 @@ append_insn (struct riscv_cl_insn *ip, expressionS *address_expr,
       || reloc_type == BFD_RELOC_RISCV_PCREL_HI20
       || reloc_type == BFD_RELOC_RISCV_TPREL_HI20
       || reloc_type == BFD_RELOC_RISCV_TPREL_ADD
-      || reloc_type == BFD_RELOC_RISCV_BASE_IDX_ADD
-      || reloc_type == BFD_RELOC_RISCV_BASE_IDX_SHXADD)
+      || reloc_type == BFD_RELOC_RISCV_BASE_IDX_ADD)
     {
       frag_wane (frag_now);
       frag_new (0);
@@ -2485,7 +2484,6 @@ static const struct percent_op_match percent_op_relax_only[] =
   {"tlsdesc_call", BFD_RELOC_RISCV_TLSDESC_CALL},
   {"tprel_add", BFD_RELOC_RISCV_TPREL_ADD},
   {"base_idx_add", BFD_RELOC_RISCV_BASE_IDX_ADD},
-  {"base_idx_shxadd", BFD_RELOC_RISCV_BASE_IDX_SHXADD},
   {0, 0}
 };
 
@@ -4718,7 +4716,6 @@ md_apply_fix (fixS *fixP, valueT *valP, segT seg)
       break;
 
     case BFD_RELOC_RISCV_BASE_IDX_ADD:
-    case BFD_RELOC_RISCV_BASE_IDX_SHXADD:
       relaxable = true;
       break;
 

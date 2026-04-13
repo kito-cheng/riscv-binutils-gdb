@@ -98,7 +98,6 @@ START_RELOC_NUMBERS (elf_riscv_reloc_type)
   RELOC_NUMBER (R_RISCV_BASE_IDX_LO12_I, 77)
   RELOC_NUMBER (R_RISCV_BASE_IDX_LO12_S, 78)
   RELOC_NUMBER (R_RISCV_BASE_IDX_ADD,    79)
-  RELOC_NUMBER (R_RISCV_BASE_IDX_SHXADD, 80)
 END_RELOC_NUMBERS (R_RISCV_max)
 
 /* Internal relocations used exclusively by the relaxation pass.  */
@@ -112,7 +111,6 @@ END_RELOC_NUMBERS (R_RISCV_max)
 #define INTERNAL_R_RISCV_BASE_IDX_LO12_I (R_RISCV_max + 7)
 #define INTERNAL_R_RISCV_BASE_IDX_LO12_S (R_RISCV_max + 8)
 #define INTERNAL_R_RISCV_BASE_IDX_ADD    (R_RISCV_max + 9)
-#define INTERNAL_R_RISCV_BASE_IDX_SHXADD (R_RISCV_max + 10)
 
 /* Processor specific flags for the ELF header e_flags field.  */
 

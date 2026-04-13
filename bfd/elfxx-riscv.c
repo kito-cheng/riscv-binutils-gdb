@@ -876,70 +876,63 @@ static const reloc_howto_type howto_table[] =
 	 false,				/* partial_inplace */
 	 0,				/* src_mask */
 	 ENCODE_ITYPE_IMM (-1U),	/* dst_mask */
-          false),                 /* pcrel_offset */
+	 false),			/* pcrel_offset */
 
-  /* Global array non-constant subscript addressing */
-  HOWTO (R_RISCV_BASE_IDX_LO12_I,                 /* type */
-          0,                                 /* rightshift */
-          4,                                 /* size */
-          32,                                 /* bitsize */
-          false,                         /* pc_relative */
-          0,                                 /* bitpos */
-          complain_overflow_dont,         /* complain_on_overflow */
-          bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_BASE_IDX_LO12_I",         /* name */
-          false,                         /* partial_inplace */
-          0,                                 /* src_mask */
-          ENCODE_ITYPE_IMM (-1U),         /* dst_mask */
-          false),                         /* pcrel_offset */
-
-  HOWTO (R_RISCV_BASE_IDX_LO12_S,                 /* type */
-          0,                                 /* rightshift */
-          4,                                 /* size */
-          32,                                 /* bitsize */
-          false,                         /* pc_relative */
-          0,                                 /* bitpos */
-          complain_overflow_dont,         /* complain_on_overflow */
-          bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_BASE_IDX_LO12_S",         /* name */
-          false,                         /* partial_inplace */
-          0,                                 /* src_mask */
-          ENCODE_STYPE_IMM (-1U),         /* dst_mask */
-          false),                         /* pcrel_offset */
-
-  HOWTO (R_RISCV_BASE_IDX_ADD,                 /* type */
-          0,                                 /* rightshift */
-          4,                                 /* size */
-          32,                                 /* bitsize */
-          false,                         /* pc_relative */
-          0,                                 /* bitpos */
-          complain_overflow_dont,         /* complain_on_overflow */
-          bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_BASE_IDX_ADD",                 /* name */
-          false,                         /* partial_inplace */
-          0,                                 /* src_mask */
-          0,                                 /* dst_mask */
-          false),                         /* pcrel_offset */
-
-  HOWTO (R_RISCV_BASE_IDX_SHXADD,                 /* type */
-          0,                                 /* rightshift */
-          4,                                 /* size */
-          32,                                 /* bitsize */
-          false,                         /* pc_relative */
-          0,                                 /* bitpos */
-          complain_overflow_dont,         /* complain_on_overflow */
-          bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_BASE_IDX_SHXADD",         /* name */
-          false,                         /* partial_inplace */
-          0,                                 /* src_mask */
-          0,                                 /* dst_mask */
-          false),                         /* pcrel_offset */
-
+  /* Reserved slots 66-76.  */
+  EMPTY_HOWTO (66),
+  EMPTY_HOWTO (67),
+  EMPTY_HOWTO (68),
+  EMPTY_HOWTO (69),
   EMPTY_HOWTO (70),
   EMPTY_HOWTO (71),
   EMPTY_HOWTO (72),
   EMPTY_HOWTO (73),
+  EMPTY_HOWTO (74),
+  EMPTY_HOWTO (75),
+  EMPTY_HOWTO (76),
 
+  /* Global array accesses with non-constant subscript (base + index).  */
+  HOWTO (R_RISCV_BASE_IDX_LO12_I,	/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 false,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "R_RISCV_BASE_IDX_LO12_I",	/* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 ENCODE_ITYPE_IMM (-1U),	/* dst_mask */
+	 false),			/* pcrel_offset */
+
+  HOWTO (R_RISCV_BASE_IDX_LO12_S,	/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 false,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "R_RISCV_BASE_IDX_LO12_S",	/* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 ENCODE_STYPE_IMM (-1U),	/* dst_mask */
+	 false),			/* pcrel_offset */
+
+  HOWTO (R_RISCV_BASE_IDX_ADD,		/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 false,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "R_RISCV_BASE_IDX_ADD",	/* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 0,				/* dst_mask */
+	 false),			/* pcrel_offset */
 };
 
 static const reloc_howto_type howto_table_internal[] =
@@ -1025,62 +1018,49 @@ static const reloc_howto_type howto_table_internal[] =
 	 ENCODE_STYPE_IMM (-1U),	/* dst_mask */
 	 false),			/* pcrel_offset */
 
-  /* Global array non-constant subscript addressing */
-  HOWTO (INTERNAL_R_RISCV_BASE_IDX_LO12_I,                /* type */
-         0,                                /* rightshift */
-         4,                                /* size */
-         32,                                /* bitsize */
-         false,                                /* pc_relative */
-         0,                                /* bitpos */
-         complain_overflow_dont,        /* complain_on_overflow */
-         bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_BASE_IDX_LO12_I",                /* name */
-         false,                                /* partial_inplace */
-         0,                                /* src_mask */
-         ENCODE_ITYPE_IMM (-1U),        /* dst_mask */
-         false),                        /* pcrel_offset */
+  /* Global array accesses with non-constant subscript (base + index),
+     after relaxation.  */
+  HOWTO (INTERNAL_R_RISCV_BASE_IDX_LO12_I,	/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 false,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "INTERNAL_R_RISCV_BASE_IDX_LO12_I",	/* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 ENCODE_ITYPE_IMM (-1U),	/* dst_mask */
+	 false),			/* pcrel_offset */
 
-  HOWTO (INTERNAL_R_RISCV_BASE_IDX_LO12_S,                /* type */
-         0,                                /* rightshift */
-         4,                                /* size */
-         32,                                /* bitsize */
-         false,                                /* pc_relative */
-         0,                                /* bitpos */
-         complain_overflow_dont,        /* complain_on_overflow */
-         bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_BASE_IDX_LO12_S",                /* name */
-         false,                                /* partial_inplace */
-         0,                                /* src_mask */
-         ENCODE_STYPE_IMM (-1U),        /* dst_mask */
-         false),                        /* pcrel_offset */
+  HOWTO (INTERNAL_R_RISCV_BASE_IDX_LO12_S,	/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 false,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "INTERNAL_R_RISCV_BASE_IDX_LO12_S",	/* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 ENCODE_STYPE_IMM (-1U),	/* dst_mask */
+	 false),			/* pcrel_offset */
 
-  HOWTO (INTERNAL_R_RISCV_BASE_IDX_ADD,                /* type */
-         0,                                /* rightshift */
-         4,                                /* size */
-         32,                                /* bitsize */
-         false,                                /* pc_relative */
-         0,                                /* bitpos */
-         complain_overflow_dont,        /* complain_on_overflow */
-         bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_BASE_IDX_ADD",                /* name */
-         false,                                /* partial_inplace */
-         0,                                /* src_mask */
-         0,        /* dst_mask */
-         false),                        /* pcrel_offset */
-
-  HOWTO (INTERNAL_R_RISCV_BASE_IDX_SHXADD,                /* type */
-         0,                                /* rightshift */
-         4,                                /* size */
-         32,                                /* bitsize */
-         false,                                /* pc_relative */
-         0,                                /* bitpos */
-         complain_overflow_dont,        /* complain_on_overflow */
-         bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_BASE_IDX_SHXADD",                /* name */
-         false,                                /* partial_inplace */
-         0,                                /* src_mask */
-         0,        /* dst_mask */
-         false)                        /* pcrel_offset */
+  HOWTO (INTERNAL_R_RISCV_BASE_IDX_ADD,		/* type */
+	 0,				/* rightshift */
+	 4,				/* size */
+	 32,				/* bitsize */
+	 false,				/* pc_relative */
+	 0,				/* bitpos */
+	 complain_overflow_dont,	/* complain_on_overflow */
+	 bfd_elf_generic_reloc,		/* special_function */
+	 "INTERNAL_R_RISCV_BASE_IDX_ADD",	/* name */
+	 false,				/* partial_inplace */
+	 0,				/* src_mask */
+	 0,				/* dst_mask */
+	 false)				/* pcrel_offset */
 };
 
 /* A mapping from BFD reloc types to RISC-V ELF reloc types.  */
@@ -1146,7 +1126,6 @@ static const struct elf_reloc_map riscv_reloc_map[] =
   { BFD_RELOC_RISCV_BASE_IDX_LO12_I, R_RISCV_BASE_IDX_LO12_I},
   { BFD_RELOC_RISCV_BASE_IDX_LO12_S, R_RISCV_BASE_IDX_LO12_S},
   { BFD_RELOC_RISCV_BASE_IDX_ADD, R_RISCV_BASE_IDX_ADD},
-  { BFD_RELOC_RISCV_BASE_IDX_SHXADD, R_RISCV_BASE_IDX_SHXADD},
 };
 
 struct riscv_profiles
