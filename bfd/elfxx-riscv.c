@@ -879,7 +879,7 @@ static const reloc_howto_type howto_table[] =
           false),                 /* pcrel_offset */
 
   /* Global array non-constant subscript addressing */
-  HOWTO (R_RISCV_REGREL_LO12_I,                 /* type */
+  HOWTO (R_RISCV_BASE_IDX_LO12_I,                 /* type */
           0,                                 /* rightshift */
           4,                                 /* size */
           32,                                 /* bitsize */
@@ -887,13 +887,13 @@ static const reloc_howto_type howto_table[] =
           0,                                 /* bitpos */
           complain_overflow_dont,         /* complain_on_overflow */
           bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_REGREL_LO12_I",         /* name */
+          "R_RISCV_BASE_IDX_LO12_I",         /* name */
           false,                         /* partial_inplace */
           0,                                 /* src_mask */
           ENCODE_ITYPE_IMM (-1U),         /* dst_mask */
           false),                         /* pcrel_offset */
 
-  HOWTO (R_RISCV_REGREL_LO12_S,                 /* type */
+  HOWTO (R_RISCV_BASE_IDX_LO12_S,                 /* type */
           0,                                 /* rightshift */
           4,                                 /* size */
           32,                                 /* bitsize */
@@ -901,13 +901,13 @@ static const reloc_howto_type howto_table[] =
           0,                                 /* bitpos */
           complain_overflow_dont,         /* complain_on_overflow */
           bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_REGREL_LO12_S",         /* name */
+          "R_RISCV_BASE_IDX_LO12_S",         /* name */
           false,                         /* partial_inplace */
           0,                                 /* src_mask */
           ENCODE_STYPE_IMM (-1U),         /* dst_mask */
           false),                         /* pcrel_offset */
 
-  HOWTO (R_RISCV_REGREL_ADD,                 /* type */
+  HOWTO (R_RISCV_BASE_IDX_ADD,                 /* type */
           0,                                 /* rightshift */
           4,                                 /* size */
           32,                                 /* bitsize */
@@ -915,13 +915,13 @@ static const reloc_howto_type howto_table[] =
           0,                                 /* bitpos */
           complain_overflow_dont,         /* complain_on_overflow */
           bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_REGREL_ADD",                 /* name */
+          "R_RISCV_BASE_IDX_ADD",                 /* name */
           false,                         /* partial_inplace */
           0,                                 /* src_mask */
           0,                                 /* dst_mask */
           false),                         /* pcrel_offset */
 
-  HOWTO (R_RISCV_REGREL_SHXADD,                 /* type */
+  HOWTO (R_RISCV_BASE_IDX_SHXADD,                 /* type */
           0,                                 /* rightshift */
           4,                                 /* size */
           32,                                 /* bitsize */
@@ -929,7 +929,7 @@ static const reloc_howto_type howto_table[] =
           0,                                 /* bitpos */
           complain_overflow_dont,         /* complain_on_overflow */
           bfd_elf_generic_reloc,                 /* special_function */
-          "R_RISCV_REGREL_SHXADD",         /* name */
+          "R_RISCV_BASE_IDX_SHXADD",         /* name */
           false,                         /* partial_inplace */
           0,                                 /* src_mask */
           0,                                 /* dst_mask */
@@ -1026,7 +1026,7 @@ static const reloc_howto_type howto_table_internal[] =
 	 false),			/* pcrel_offset */
 
   /* Global array non-constant subscript addressing */
-  HOWTO (INTERNAL_R_RISCV_REGREL_LO12_I,                /* type */
+  HOWTO (INTERNAL_R_RISCV_BASE_IDX_LO12_I,                /* type */
          0,                                /* rightshift */
          4,                                /* size */
          32,                                /* bitsize */
@@ -1034,13 +1034,13 @@ static const reloc_howto_type howto_table_internal[] =
          0,                                /* bitpos */
          complain_overflow_dont,        /* complain_on_overflow */
          bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_REGREL_LO12_I",                /* name */
+         "INTERNAL_R_RISCV_BASE_IDX_LO12_I",                /* name */
          false,                                /* partial_inplace */
          0,                                /* src_mask */
          ENCODE_ITYPE_IMM (-1U),        /* dst_mask */
          false),                        /* pcrel_offset */
 
-  HOWTO (INTERNAL_R_RISCV_REGREL_LO12_S,                /* type */
+  HOWTO (INTERNAL_R_RISCV_BASE_IDX_LO12_S,                /* type */
          0,                                /* rightshift */
          4,                                /* size */
          32,                                /* bitsize */
@@ -1048,13 +1048,13 @@ static const reloc_howto_type howto_table_internal[] =
          0,                                /* bitpos */
          complain_overflow_dont,        /* complain_on_overflow */
          bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_REGREL_LO12_S",                /* name */
+         "INTERNAL_R_RISCV_BASE_IDX_LO12_S",                /* name */
          false,                                /* partial_inplace */
          0,                                /* src_mask */
          ENCODE_STYPE_IMM (-1U),        /* dst_mask */
          false),                        /* pcrel_offset */
 
-  HOWTO (INTERNAL_R_RISCV_REGREL_ADD,                /* type */
+  HOWTO (INTERNAL_R_RISCV_BASE_IDX_ADD,                /* type */
          0,                                /* rightshift */
          4,                                /* size */
          32,                                /* bitsize */
@@ -1062,13 +1062,13 @@ static const reloc_howto_type howto_table_internal[] =
          0,                                /* bitpos */
          complain_overflow_dont,        /* complain_on_overflow */
          bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_REGREL_ADD",                /* name */
+         "INTERNAL_R_RISCV_BASE_IDX_ADD",                /* name */
          false,                                /* partial_inplace */
          0,                                /* src_mask */
          0,        /* dst_mask */
          false),                        /* pcrel_offset */
 
-  HOWTO (INTERNAL_R_RISCV_REGREL_SHXADD,                /* type */
+  HOWTO (INTERNAL_R_RISCV_BASE_IDX_SHXADD,                /* type */
          0,                                /* rightshift */
          4,                                /* size */
          32,                                /* bitsize */
@@ -1076,7 +1076,7 @@ static const reloc_howto_type howto_table_internal[] =
          0,                                /* bitpos */
          complain_overflow_dont,        /* complain_on_overflow */
          bfd_elf_generic_reloc,                /* special_function */
-         "INTERNAL_R_RISCV_REGREL_SHXADD",                /* name */
+         "INTERNAL_R_RISCV_BASE_IDX_SHXADD",                /* name */
          false,                                /* partial_inplace */
          0,                                /* src_mask */
          0,        /* dst_mask */
@@ -1143,10 +1143,10 @@ static const struct elf_reloc_map riscv_reloc_map[] =
   { BFD_RELOC_32_PCREL, R_RISCV_32_PCREL },
   { BFD_RELOC_RISCV_SET_ULEB128, R_RISCV_SET_ULEB128 },
   { BFD_RELOC_RISCV_SUB_ULEB128, R_RISCV_SUB_ULEB128 },
-  { BFD_RELOC_RISCV_REGREL_LO12_I, R_RISCV_REGREL_LO12_I},
-  { BFD_RELOC_RISCV_REGREL_LO12_S, R_RISCV_REGREL_LO12_S},
-  { BFD_RELOC_RISCV_REGREL_ADD, R_RISCV_REGREL_ADD},
-  { BFD_RELOC_RISCV_REGREL_SHXADD, R_RISCV_REGREL_SHXADD},
+  { BFD_RELOC_RISCV_BASE_IDX_LO12_I, R_RISCV_BASE_IDX_LO12_I},
+  { BFD_RELOC_RISCV_BASE_IDX_LO12_S, R_RISCV_BASE_IDX_LO12_S},
+  { BFD_RELOC_RISCV_BASE_IDX_ADD, R_RISCV_BASE_IDX_ADD},
+  { BFD_RELOC_RISCV_BASE_IDX_SHXADD, R_RISCV_BASE_IDX_SHXADD},
 };
 
 struct riscv_profiles

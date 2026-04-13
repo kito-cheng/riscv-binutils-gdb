@@ -1,7 +1,7 @@
 .option arch, +a
-    # Don't allow regrel_add in amoadd.
-        amoadd.w x8,x9,%regrel_add(sym)(x10)
-        # Do require regrel_add in 4-operand add.
+    # Don't allow base_idx_add in amoadd.
+        amoadd.w x8,x9,%base_idx_add(sym)(x10)
+        # Do require base_idx_add in 4-operand add.
         sh1add            a0,a0,a5,0
         sh1add.uw        a0,a0,a5,0
         sh2add           a0,a0,a5,0
