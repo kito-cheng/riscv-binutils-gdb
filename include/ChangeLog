@@ -1,3 +1,7 @@
+2026-03-24  wengliqin  <liqin.weng@spacemit.com>
+
+        * elf/riscv.h: Define new RISC-V REGREL relocation macros.
+
 2025-07-13  Nick Clifton  <nickc@redhat.com>
 
 	* 2.45 Branch point.

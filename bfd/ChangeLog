@@ -1,3 +1,17 @@
+2026-03-24  wengliqin  <liqin.weng@spacemit.com>
+
+        * reloc.c (BFD_RELOC_RISCV_REGREL12_I, BFD_RELOC_RISCV_REGREL12_S,
+        BFD_RELOC_RISCV_REGREL_LO12_I, BFD_RELOC_RISCV_REGREL_LO12_S,
+        BFD_RELOC_RISCV_REGREL_ADD, BFD_RELOC_RISCV_REGREL_SHXADD): New
+        relocation types.
+        * bfd-in2.h: Regenerate.
+        * libbfd.h: Regenerate.
+        * elfnn-riscv.c (perform_relocation): Add support for new REGREL
+        relocations.
+        (riscv_elf_relocate_section): Handle REGREL relocations for global
+        array accesses with non-constant indices.
+        * elfxx-riscv.c: Define relocation information for new REGREL types.
+
 2025-09-16  Rainer Orth  <ro@CeBiTec.Uni-Bielefeld.DE>
 
 	* config.bfd <powerpc-*-solaris2*>: Remove.

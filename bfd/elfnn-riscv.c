@@ -1999,7 +1999,9 @@ perform_relocation (const reloc_howto_type *howto,
       break;
 
     case R_RISCV_LO12_I:
+    case R_RISCV_REGREL_LO12_I:
     case R_RISCV_GPREL_I:
+    case INTERNAL_R_RISCV_REGREL_LO12_I:
     case R_RISCV_TPREL_LO12_I:
     case R_RISCV_TPREL_I:
     case R_RISCV_PCREL_LO12_I:
@@ -2009,7 +2011,9 @@ perform_relocation (const reloc_howto_type *howto,
       break;
 
     case R_RISCV_LO12_S:
+    case R_RISCV_REGREL_LO12_S:
     case R_RISCV_GPREL_S:
+    case INTERNAL_R_RISCV_REGREL_LO12_S:
     case R_RISCV_TPREL_LO12_S:
     case R_RISCV_TPREL_S:
     case R_RISCV_PCREL_LO12_S:
@@ -2113,6 +2117,12 @@ perform_relocation (const reloc_howto_type *howto,
 	  }
 	return bfd_reloc_ok;
       }
+
+    case R_RISCV_REGREL_ADD:
+    case R_RISCV_REGREL_SHXADD:
+    case INTERNAL_R_RISCV_REGREL_ADD:
+    case INTERNAL_R_RISCV_REGREL_SHXADD:
+      break;
 
     case R_RISCV_32:
     case R_RISCV_64:
@@ -2724,6 +2734,10 @@ riscv_elf_relocate_section (bfd *output_bfd,
 	      case R_RISCV_HI20:
 	      case R_RISCV_LO12_I:
 	      case R_RISCV_LO12_S:
+              case R_RISCV_REGREL_LO12_I:
+              case R_RISCV_REGREL_LO12_S:
+              case R_RISCV_REGREL_ADD:
+              case R_RISCV_REGREL_SHXADD:
 		goto do_relocation;
 
 	      case R_RISCV_PCREL_HI20:
@@ -2790,6 +2804,10 @@ riscv_elf_relocate_section (bfd *output_bfd,
 	case R_RISCV_RVC_LUI:
 	case R_RISCV_LO12_I:
 	case R_RISCV_LO12_S:
+        case R_RISCV_REGREL_LO12_I:
+        case R_RISCV_REGREL_LO12_S:
+        case R_RISCV_REGREL_ADD:
+        case R_RISCV_REGREL_SHXADD:
 	case R_RISCV_SET6:
 	case R_RISCV_SET8:
 	case R_RISCV_SET16:
@@ -3090,6 +3108,30 @@ riscv_elf_relocate_section (bfd *output_bfd,
 	      r = bfd_reloc_overflow;
 	    break;
 	  }
+
+    case INTERNAL_R_RISCV_REGREL_LO12_I:
+    case INTERNAL_R_RISCV_REGREL_LO12_S:
+      {
+                bfd_vma gp = riscv_global_pointer_value (info);
+                if (VALID_ITYPE_IMM (relocation + rel->r_addend - gp))
+                  {
+                bfd_vma insn = bfd_getl32 (contents + rel->r_offset);
+                rel->r_addend -= gp;
+                bfd_putl32 (insn, contents + rel->r_offset);
+                  }
+                else
+                  r = bfd_reloc_overflow;
+                break;
+      }
+
+    case INTERNAL_R_RISCV_REGREL_ADD:
+        case INTERNAL_R_RISCV_REGREL_SHXADD:
+      {
+                bfd_vma insn = bfd_getl32 (contents + rel->r_offset);
+                insn = (insn & ~(OP_MASK_RS2 << OP_SH_RS2)) | (X_GP << OP_SH_RS2);
+                bfd_putl32 (insn, contents + rel->r_offset);
+                break;
+      }
 
 	case R_RISCV_PCREL_HI20:
 	  absolute = riscv_zero_pcrel_hi_reloc (rel, info, pc, &relocation,
@@ -5150,6 +5192,22 @@ _bfd_riscv_relax_lui (bfd *abfd,
 	  rel->r_info = ELFNN_R_INFO (sym, R_RISCV_GPREL_S);
 	  return true;
 
+        case R_RISCV_REGREL_LO12_I:
+          rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_REGREL_LO12_I);
+          return true;
+
+        case R_RISCV_REGREL_LO12_S:
+          rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_REGREL_LO12_S);
+          return true;
+
+        case R_RISCV_REGREL_ADD:
+          rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_REGREL_ADD);
+          return true;
+
+        case R_RISCV_REGREL_SHXADD:
+          rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_REGREL_SHXADD);
+          return true;
+
 	case R_RISCV_HI20:
 	  /* Delete unnecessary LUI and reuse the reloc.  */
 	  *again = true;
@@ -5541,7 +5599,11 @@ _bfd_riscv_relax_section (bfd *abfd, asection *sec,
 	    relax_func = _bfd_riscv_relax_call;
 	  else if (type == R_RISCV_HI20
 		   || type == R_RISCV_LO12_I
-		   || type == R_RISCV_LO12_S)
+                   || type == R_RISCV_LO12_S
+                   || type == R_RISCV_REGREL_LO12_I
+                   || type == R_RISCV_REGREL_LO12_S
+                   || type == R_RISCV_REGREL_ADD
+                   || type == R_RISCV_REGREL_SHXADD)
 	    relax_func = _bfd_riscv_relax_lui;
 	  else if (type == R_RISCV_TPREL_HI20
 		   || type == R_RISCV_TPREL_ADD

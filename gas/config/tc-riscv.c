@@ -1957,6 +1957,13 @@ riscv_apply_const_reloc (bfd_reloc_code_real_type reloc_type, bfd_vma value)
     case BFD_RELOC_RISCV_LO12_I:
       return ENCODE_ITYPE_IMM (value);
 
+
+    case BFD_RELOC_RISCV_REGREL_LO12_S:
+      return ENCODE_STYPE_IMM (value);
+
+    case BFD_RELOC_RISCV_REGREL_LO12_I:
+      return ENCODE_ITYPE_IMM (value);
+
     default:
       abort ();
     }
@@ -2021,7 +2028,9 @@ append_insn (struct riscv_cl_insn *ip, expressionS *address_expr,
   if (reloc_type == BFD_RELOC_RISCV_HI20
       || reloc_type == BFD_RELOC_RISCV_PCREL_HI20
       || reloc_type == BFD_RELOC_RISCV_TPREL_HI20
-      || reloc_type == BFD_RELOC_RISCV_TPREL_ADD)
+      || reloc_type == BFD_RELOC_RISCV_TPREL_ADD
+      || reloc_type == BFD_RELOC_RISCV_REGREL_ADD
+      || reloc_type == BFD_RELOC_RISCV_REGREL_SHXADD)
     {
       frag_wane (frag_now);
       frag_new (0);
@@ -2454,6 +2463,7 @@ static const struct percent_op_match percent_op_utype[] =
 static const struct percent_op_match percent_op_itype[] =
 {
   {"lo", BFD_RELOC_RISCV_LO12_I},
+  {"regrel_lo", BFD_RELOC_RISCV_REGREL_LO12_I},
   {"tprel_lo", BFD_RELOC_RISCV_TPREL_LO12_I},
   {"pcrel_lo", BFD_RELOC_RISCV_PCREL_LO12_I},
   {"tlsdesc_load_lo", BFD_RELOC_RISCV_TLSDESC_LOAD_LO12},
@@ -2464,6 +2474,7 @@ static const struct percent_op_match percent_op_itype[] =
 static const struct percent_op_match percent_op_stype[] =
 {
   {"lo", BFD_RELOC_RISCV_LO12_S},
+  {"regrel_lo", BFD_RELOC_RISCV_REGREL_LO12_S},
   {"tprel_lo", BFD_RELOC_RISCV_TPREL_LO12_S},
   {"pcrel_lo", BFD_RELOC_RISCV_PCREL_LO12_S},
   {0, 0}
@@ -2473,6 +2484,8 @@ static const struct percent_op_match percent_op_relax_only[] =
 {
   {"tlsdesc_call", BFD_RELOC_RISCV_TLSDESC_CALL},
   {"tprel_add", BFD_RELOC_RISCV_TPREL_ADD},
+  {"regrel_add", BFD_RELOC_RISCV_REGREL_ADD},
+  {"regrel_shxadd", BFD_RELOC_RISCV_REGREL_SHXADD},
   {0, 0}
 };
 
@@ -3631,16 +3644,25 @@ riscv_ip (char *str, struct riscv_cl_insn *ip, expressionS *imm_expr,
 	      continue;
 
 	    case 'j': /* Sign-extended immediate.  */
-	      p = percent_op_itype;
-	      *imm_reloc = BFD_RELOC_RISCV_LO12_I;
+                   p = percent_op_itype;
+                  if (strncmp(asarg, "%regrel_lo", 9) == 0)
+                    *imm_reloc = BFD_RELOC_RISCV_REGREL_LO12_I;
+                  else
+                    *imm_reloc = BFD_RELOC_RISCV_LO12_I;
 	      goto alu_op;
 	    case 'q': /* Store displacement.  */
-	      p = percent_op_stype;
-	      *imm_reloc = BFD_RELOC_RISCV_LO12_S;
+                  p = percent_op_stype;
+                  if (strncmp(asarg, "%regrel_lo", 9) == 0)
+                    *imm_reloc = BFD_RELOC_RISCV_REGREL_LO12_S;
+                  else
+                    *imm_reloc = BFD_RELOC_RISCV_LO12_S;
 	      goto load_store;
 	    case 'o': /* Load displacement.  */
-	      p = percent_op_itype;
-	      *imm_reloc = BFD_RELOC_RISCV_LO12_I;
+                  p = percent_op_itype;
+                  if (strncmp(asarg, "%regrel_lo", 9) == 0)
+                    *imm_reloc = BFD_RELOC_RISCV_REGREL_LO12_I;
+                  else
+                    *imm_reloc = BFD_RELOC_RISCV_LO12_I;
 	      goto load_store;
 	    case '1':
 	      /* This is used for TLS relocations that acts as relaxation
@@ -4686,10 +4708,17 @@ md_apply_fix (fixS *fixP, valueT *valP, segT seg)
     case BFD_RELOC_RISCV_HI20:
     case BFD_RELOC_RISCV_LO12_I:
     case BFD_RELOC_RISCV_LO12_S:
+    case BFD_RELOC_RISCV_REGREL_LO12_I:
+    case BFD_RELOC_RISCV_REGREL_LO12_S:
       bfd_putl32 (riscv_apply_const_reloc (fixP->fx_r_type, *valP)
 		  | bfd_getl32 (buf), buf);
       if (fixP->fx_addsy == NULL)
 	fixP->fx_done = true;
+      relaxable = true;
+      break;
+
+    case BFD_RELOC_RISCV_REGREL_ADD:
+    case BFD_RELOC_RISCV_REGREL_SHXADD:
       relaxable = true;
       break;
 

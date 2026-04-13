@@ -1,3 +1,13 @@
+2026-03-24  wengliqin  <liqin.weng@spacemit.com>
+
+        * config/tc-riscv.c: Add support for RISC-V REGREL relocations.
+        * testsuite/gas/riscv/regrel-add.s: New test for REGREL_ADD.
+        * testsuite/gas/riscv/regrel-add.d: Corresponding test output.
+        * testsuite/gas/riscv/regrel-add.l: Corresponding test output.
+        * testsuite/gas/riscv/regrel-shxadd.s: New test for REGREL_SHXADD.
+        * testsuite/gas/riscv/regrel-shxadd.d: Corresponding test output.
+        * testsuite/gas/riscv/regrel-shxadd.l: Corresponding test output.
+
 2025-09-16  Rainer Orth  <ro@CeBiTec.Uni-Bielefeld.DE>
 
 	* NEWS: Mention Solaris/PowerPC removal.
