@@ -2001,7 +2001,6 @@ perform_relocation (const reloc_howto_type *howto,
     case R_RISCV_LO12_I:
     case R_RISCV_BASE_IDX_LO12_I:
     case R_RISCV_GPREL_I:
-    case INTERNAL_R_RISCV_BASE_IDX_LO12_I:
     case R_RISCV_TPREL_LO12_I:
     case R_RISCV_TPREL_I:
     case R_RISCV_PCREL_LO12_I:
@@ -2014,7 +2013,6 @@ perform_relocation (const reloc_howto_type *howto,
     case R_RISCV_LO12_S:
     case R_RISCV_BASE_IDX_LO12_S:
     case R_RISCV_GPREL_S:
-    case INTERNAL_R_RISCV_BASE_IDX_LO12_S:
     case R_RISCV_TPREL_LO12_S:
     case R_RISCV_TPREL_S:
     case R_RISCV_PCREL_LO12_S:
@@ -2122,7 +2120,6 @@ perform_relocation (const reloc_howto_type *howto,
 
     case R_RISCV_BASE_IDX_ADD:
     case R_RISCV_PCREL_BASE_IDX_ADD:
-    case INTERNAL_R_RISCV_BASE_IDX_ADD:
       break;
 
     case R_RISCV_32:
@@ -3108,36 +3105,6 @@ riscv_elf_relocate_section (bfd *output_bfd,
 	      }
 	    else
 	      r = bfd_reloc_overflow;
-	    break;
-	  }
-
-	case INTERNAL_R_RISCV_BASE_IDX_LO12_I:
-	case INTERNAL_R_RISCV_BASE_IDX_LO12_S:
-	  {
-	    /* After relaxation, the ld/st uses (gp + index) as its base
-	       register, so the immediate encodes the symbol's displacement
-	       from gp.  perform_relocation will encode the final value
-	       from (relocation + r_addend).  */
-	    bfd_vma gp = riscv_global_pointer_value (info);
-	    bfd_vma disp = relocation + rel->r_addend - gp;
-	    bool valid = (r_type == INTERNAL_R_RISCV_BASE_IDX_LO12_I)
-			 ? VALID_ITYPE_IMM (disp) : VALID_STYPE_IMM (disp);
-	    if (valid)
-	      rel->r_addend -= gp;
-	    else
-	      r = bfd_reloc_overflow;
-	    break;
-	  }
-
-	case INTERNAL_R_RISCV_BASE_IDX_ADD:
-	  {
-	    /* Rewrite rs2 of the add/shXadd instruction to use gp as the
-	       base register after relaxation.  The same encoding change
-	       applies to both add and shXadd — the opcode itself is left
-	       intact.  */
-	    bfd_vma insn = bfd_getl32 (contents + rel->r_offset);
-	    insn = (insn & ~(OP_MASK_RS2 << OP_SH_RS2)) | (X_GP << OP_SH_RS2);
-	    bfd_putl32 (insn, contents + rel->r_offset);
 	    break;
 	  }
 
@@ -5208,16 +5175,25 @@ _bfd_riscv_relax_lui (bfd *abfd,
 	  return true;
 
 	case R_RISCV_BASE_IDX_LO12_I:
-	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_LO12_I);
-	  return true;
-
 	case R_RISCV_BASE_IDX_LO12_S:
-	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_LO12_S);
+	  /* After relaxation, the ld/st uses (gp + index) as its base, so
+	     the immediate encodes the symbol's displacement from gp.  Adjust
+	     the addend here; perform_relocation will then encode the final
+	     value (sym + addend - gp) via ENCODE_ITYPE/STYPE_IMM.  */
+	  rel->r_addend -= gp;
 	  return true;
 
 	case R_RISCV_BASE_IDX_ADD:
-	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_ADD);
-	  return true;
+	  {
+	    /* Rewrite rs2 of the add/shXadd to gp.  The opcode is left
+	       intact (the same rewrite applies to add and shXadd).  Mark the
+	       relocation as consumed so no further passes reprocess it.  */
+	    bfd_vma insn = bfd_getl32 (contents + rel->r_offset);
+	    insn = (insn & ~(OP_MASK_RS2 << OP_SH_RS2)) | (X_GP << OP_SH_RS2);
+	    bfd_putl32 (insn, contents + rel->r_offset);
+	    rel->r_info = ELFNN_R_INFO (0, R_RISCV_NONE);
+	    return true;
+	  }
 
 	case R_RISCV_HI20:
 	  /* Delete unnecessary LUI and reuse the reloc.  */
@@ -5380,6 +5356,7 @@ _bfd_riscv_relax_pc (bfd *abfd ATTRIBUTE_UNUSED,
 		     bool undefined_weak)
 {
   struct riscv_elf_link_hash_table *htab = riscv_elf_hash_table (link_info);
+  bfd_byte *contents = elf_section_data (sec)->this_hdr.contents;
   /* Can relax to x0 even when gp relaxation is disabled.  */
   bfd_vma gp = htab->params->relax_gp
 	       ? riscv_global_pointer_value (link_info)
@@ -5501,19 +5478,27 @@ _bfd_riscv_relax_pc (bfd *abfd ATTRIBUTE_UNUSED,
 	  return true;
 
 	case R_RISCV_PCREL_BASE_IDX_LO12_I:
-	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_LO12_I);
-	  rel->r_addend += hi_reloc.hi_addend;
+	  /* Convert to the post-relaxation medlow form: encode the symbol's
+	     gp-relative displacement directly in ENCODE_ITYPE_IMM via
+	     R_RISCV_BASE_IDX_LO12_I with an adjusted addend.  */
+	  rel->r_info = ELFNN_R_INFO (sym, R_RISCV_BASE_IDX_LO12_I);
+	  rel->r_addend += hi_reloc.hi_addend - gp;
 	  return true;
 
 	case R_RISCV_PCREL_BASE_IDX_LO12_S:
-	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_LO12_S);
-	  rel->r_addend += hi_reloc.hi_addend;
+	  rel->r_info = ELFNN_R_INFO (sym, R_RISCV_BASE_IDX_LO12_S);
+	  rel->r_addend += hi_reloc.hi_addend - gp;
 	  return true;
 
 	case R_RISCV_PCREL_BASE_IDX_ADD:
-	  rel->r_info = ELFNN_R_INFO (sym, INTERNAL_R_RISCV_BASE_IDX_ADD);
-	  rel->r_addend += hi_reloc.hi_addend;
-	  return true;
+	  {
+	    /* Rewrite rs2 of the add/shXadd to gp and consume the reloc.  */
+	    bfd_vma insn = bfd_getl32 (contents + rel->r_offset);
+	    insn = (insn & ~(OP_MASK_RS2 << OP_SH_RS2)) | (X_GP << OP_SH_RS2);
+	    bfd_putl32 (insn, contents + rel->r_offset);
+	    rel->r_info = ELFNN_R_INFO (0, R_RISCV_NONE);
+	    return true;
+	  }
 
 	case R_RISCV_PCREL_HI20:
 	  riscv_record_pcgp_hi_reloc (pcgp_relocs,

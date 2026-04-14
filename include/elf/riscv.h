@@ -111,9 +111,6 @@ END_RELOC_NUMBERS (R_RISCV_max)
 #define R_RISCV_GPREL_S           (R_RISCV_max + 4)
 #define R_RISCV_TPREL_I           (R_RISCV_max + 5)
 #define R_RISCV_TPREL_S           (R_RISCV_max + 6)
-#define INTERNAL_R_RISCV_BASE_IDX_LO12_I (R_RISCV_max + 7)
-#define INTERNAL_R_RISCV_BASE_IDX_LO12_S (R_RISCV_max + 8)
-#define INTERNAL_R_RISCV_BASE_IDX_ADD    (R_RISCV_max + 9)
 
 /* Processor specific flags for the ELF header e_flags field.  */
 
